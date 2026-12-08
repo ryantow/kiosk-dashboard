@@ -22,7 +22,7 @@ type KioskMetricsRow = {
     prompt_1: number;
     prompt_2: number;
     prompt_3: number;
-    loading: number;
+    campaign: number;
     selection: number;
     fulfillment: number;
   };
@@ -167,8 +167,8 @@ export default function DashboardPage() {
         { label: "Prompt 1", count: totals.funnel.prompt_1, prev: totals.engagementStart },
         { label: "Prompt 2", count: totals.funnel.prompt_2, prev: totals.funnel.prompt_1 },
         { label: "Prompt 3", count: totals.funnel.prompt_3, prev: totals.funnel.prompt_2 },
-        { label: "Loading", count: totals.funnel.loading, prev: totals.funnel.prompt_3 },
-        { label: "Selection", count: totals.funnel.selection, prev: totals.funnel.loading },
+        { label: "Campaign", count: totals.funnel.campaign, prev: totals.funnel.prompt_3 },
+        { label: "Selection", count: totals.funnel.selection, prev: totals.funnel.campaign },
         { label: "Fulfillment", count: totals.funnel.fulfillment, prev: totals.funnel.selection },
       ]
     : [];
@@ -419,7 +419,7 @@ export default function DashboardPage() {
                             </td>
                             <td className="p-4 text-right border-l border-gray-100 tabular-nums text-xs text-gray-700 whitespace-nowrap">
                               {r.funnel.prompt_1} → {r.funnel.prompt_2} → {r.funnel.prompt_3} →{" "}
-                              {r.funnel.loading} → {r.funnel.selection} → {r.funnel.fulfillment}
+                              {r.funnel.campaign} → {r.funnel.selection} → {r.funnel.fulfillment}
                             </td>
                             <td className="p-4 border-l border-gray-100 text-xs text-gray-700">
                               {formatCategorySummary(r.categoryCounts)}
