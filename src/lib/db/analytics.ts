@@ -50,7 +50,6 @@ export type KioskMetricsRow = {
 let tableInitialized = false;
 
 async function ensureSchema() {
-  if (tableInitialized) return;
   const pool = getPool();
   await pool.query(`
     CREATE TABLE IF NOT EXISTS session_events (
@@ -68,7 +67,6 @@ async function ensureSchema() {
     CREATE INDEX IF NOT EXISTS session_events_event_type_idx ON session_events (event_type);
     CREATE INDEX IF NOT EXISTS session_events_kiosk_id_idx ON session_events (kiosk_id);
   `);
-  tableInitialized = true;
 }
 
 export async function insertSessionEvent(args: InsertArgs) {
