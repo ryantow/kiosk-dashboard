@@ -184,41 +184,28 @@ export async function getDashboardMetrics(filters?: {
     if (isByod) s.experience = "byod";
 
     switch (row.event_type) {
-      case "session_start":
-        s.started = true;
-        s.steps.add("prompt_1");
-        break;
-      case "step_reached":
-        if (meta.step) s.steps.add(String(meta.step));
-        if (meta.category) s.category = String(meta.category);
-        break;
-      case "session_completed":
-        s.steps.add("selection");
-        if (row.duration_ms && row.duration_ms > 0) {
-          s.endDurationSec = Math.round(row.duration_ms / 1000);
+    case "session_completed":
+    case "session_timeout":
+      if (Array.isArray(meta.stepsReached)) {
+        for (const st of meta.stepsReached) {
+          s.steps.add(String(st));
         }
-        break;
-      case "session_timeout":
-        if (row.duration_ms && row.duration_ms > 0) {
-          s.endDurationSec = Math.round(row.duration_ms / 1000);
+      }
+      if (Array.isArray(meta.userChoices)) {
+        const catEntry = (meta.userChoices as Array<{ stepId?: string; label?: string }>).find(
+          (c) => c.stepId === "category"
+        );
+        if (catEntry?.label) {
+          s.category = String(catEntry.label);
         }
-        break;
-      case "restart_click":
-        s.restarts += 1;
-        if (row.duration_ms && row.duration_ms > 0) {
-          s.endDurationSec = Math.round(row.duration_ms / 1000);
-        }
-        break;
-      case "fulfillment_view":
-        s.fulfilled = true;
-        s.steps.add("fulfillment");
-        break;
-      case "wallpaper_download":
-        s.downloaded = true;
-        break;
-      case "learn_more_click":
-        s.learnedMore = true;
-        break;
+      }
+      if (typeof meta.restartClicks === "number") {
+        s.restarts = Math.max(s.restarts, meta.restartClicks);
+      }
+      if (row.duration_ms && row.duration_ms > 0) {
+        s.endDurationSec = Math.round(row.duration_ms / 1000);
+      }
+      break;
     }
   }
 
