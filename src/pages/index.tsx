@@ -1,7 +1,7 @@
 import Head from "next/head";
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/router";
-import { withPageAuthRequired } from "@auth0/nextjs-auth0";
+// import { withPageAuthRequired } from "@auth0/nextjs-auth0";
 
 /* -------------------- Types -------------------- */
 type Kiosk = { kiosk_id: string; kiosk_name: string };
@@ -482,4 +482,4 @@ function Card({
 }
 
 // Uncomment when deploying to Vercel with Auth0 configured:
-export const getServerSideProps = withPageAuthRequired();
+// export const getServerSideProps = withPageAuthRequired();
