@@ -2,7 +2,7 @@ import { getPool } from "./client";
 
 export type EventType =
   | "session_start"
-  | "step_reached"        // e.g., prompt_1, prompt_2, prompt_3, loading, selection
+  | "step_reached"        // e.g., prompt_1, prompt_2, prompt_3, campaign, selection
   | "session_completed"   // triggered on hitting selection screen
   | "session_timeout"     // idle modal expired
   | "restart_click"       // manual restart tapped
@@ -40,7 +40,7 @@ export type KioskMetricsRow = {
     prompt_1: number;
     prompt_2: number;
     prompt_3: number;
-    loading: number;
+    campaign: number;
     selection: number;
     fulfillment: number;
   };
@@ -180,28 +180,65 @@ export async function getDashboardMetrics(filters?: {
     if (isByod) s.experience = "byod";
 
     switch (row.event_type) {
-    case "session_completed":
-    case "session_timeout":
-      if (Array.isArray(meta.stepsReached)) {
-        for (const st of meta.stepsReached) {
-          s.steps.add(String(st));
+      case "session_start":
+        s.started = true;
+        s.steps.add("prompt_1");
+        if (Array.isArray(meta.stepsReached)) {
+          for (const st of meta.stepsReached) {
+            s.steps.add(String(st));
+          }
         }
-      }
-      if (Array.isArray(meta.userChoices)) {
-        const catEntry = (meta.userChoices as Array<{ stepId?: string; label?: string }>).find(
-          (c) => c.stepId === "category"
-        );
-        if (catEntry?.label) {
-          s.category = String(catEntry.label);
+        break;
+
+      case "step_reached":
+        s.started = true;
+        if (meta.step) s.steps.add(String(meta.step));
+        if (meta.category) s.category = String(meta.category);
+        break;
+
+      case "session_completed":
+      case "session_timeout":
+        s.started = true;
+        if (Array.isArray(meta.stepsReached)) {
+          for (const st of meta.stepsReached) {
+            s.steps.add(String(st));
+          }
         }
-      }
-      if (typeof meta.restartClicks === "number") {
-        s.restarts = Math.max(s.restarts, meta.restartClicks);
-      }
-      if (row.duration_ms && row.duration_ms > 0) {
-        s.endDurationSec = Math.round(row.duration_ms / 1000);
-      }
-      break;
+        if (Array.isArray(meta.userChoices)) {
+          const catEntry = (
+            meta.userChoices as Array<{ stepId?: string; label?: string }>
+          ).find((c) => c.stepId === "category");
+          if (catEntry?.label) {
+            s.category = String(catEntry.label);
+          }
+        }
+        if (typeof meta.restartClicks === "number") {
+          s.restarts = Math.max(s.restarts, meta.restartClicks);
+        }
+        if (row.duration_ms && row.duration_ms > 0) {
+          s.endDurationSec = Math.round(row.duration_ms / 1000);
+        }
+        break;
+
+      case "restart_click":
+        s.restarts += 1;
+        if (row.duration_ms && row.duration_ms > 0) {
+          s.endDurationSec = Math.round(row.duration_ms / 1000);
+        }
+        break;
+
+      case "fulfillment_view":
+        s.fulfilled = true;
+        s.steps.add("fulfillment");
+        break;
+
+      case "wallpaper_download":
+        s.downloaded = true;
+        break;
+
+      case "learn_more_click":
+        s.learnedMore = true;
+        break;
     }
   }
 
@@ -234,7 +271,7 @@ export async function getDashboardMetrics(filters?: {
     return {
       kiosk_id: id,
       engagementStart: totalStarts,
-      productImpression: started.filter((s) => s.steps.has("loading")).length,
+      productImpression: started.filter((s) => s.steps.has("campaign")).length,
       coreActivityCompletion: started.filter((s) => s.steps.has("selection")).length,
       userFulfillment: subset.filter((s) => s.fulfilled).length,
       totalRestarts,
@@ -247,7 +284,7 @@ export async function getDashboardMetrics(filters?: {
         prompt_1: started.filter((s) => s.steps.has("prompt_1")).length,
         prompt_2: started.filter((s) => s.steps.has("prompt_2")).length,
         prompt_3: started.filter((s) => s.steps.has("prompt_3")).length,
-        loading: started.filter((s) => s.steps.has("loading")).length,
+        campaign: started.filter((s) => s.steps.has("campaign")).length,
         selection: started.filter((s) => s.steps.has("selection")).length,
         fulfillment: subset.filter((s) => s.fulfilled).length,
       },
