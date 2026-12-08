@@ -1,35 +1,21 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-
-function toQueryString(q: NextApiRequest["query"]): string {
-  const flat: Record<string, string> = {};
-  for (const [k, v] of Object.entries(q)) {
-    if (Array.isArray(v)) flat[k] = v[0] ?? "";
-    else if (v !== undefined) flat[k] = String(v);
-  }
-  return new URLSearchParams(flat).toString();
-}
+import { getDashboardMetrics } from "../../lib/db/analytics";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  const base = (process.env.API_BASE_URL || "").trim();
-  const key  = (process.env.API_KEY || "").trim();
-  if (!base || !key) {
-    res.status(500).json({ error: "Proxy misconfigured", base: !!base, key: !!key });
-    return;
-  }
-
-  const qs = toQueryString(req.query);
-  const url = `${base}/metrics/by-kiosk${qs ? `?${qs}` : ""}`;
+  if (req.method !== "GET") return res.status(405).end();
 
   try {
-    const r = await fetch(url, { headers: { Authorization: `Bearer ${key}` } });
-    const text = await r.text();
-    if (!r.ok) {
-      res.status(r.status).json({ error: "Upstream error", status: r.status, body: text });
-      return;
-    }
-    res.status(200).send(text); // JSON passthrough
-  } catch (e) {
-    const message = e instanceof Error ? e.message : String(e);
-    res.status(500).json({ error: "fetch failed", message, url });
+    const experience = typeof req.query.experience === "string" ? req.query.experience : "kiosk";
+    const start_date = typeof req.query.start_date === "string" ? req.query.start_date : undefined;
+    const end_date = typeof req.query.end_date === "string" ? req.query.end_date : undefined;
+
+    const data = await getDashboardMetrics({ experience, start_date, end_date });
+    return res.status(200).json(data);
+  } catch (err) {
+    console.error("metrics error:", err);
+    return res.status(500).json({
+      error: "failed_to_compute_metrics",
+      detail: err instanceof Error ? err.message : String(err),
+    });
   }
 }
