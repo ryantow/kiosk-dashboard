@@ -47,8 +47,6 @@ export type KioskMetricsRow = {
   categoryCounts: Record<string, number>;
 };
 
-let tableInitialized = false;
-
 async function ensureSchema() {
   const pool = getPool();
   await pool.query(`
