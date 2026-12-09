@@ -192,9 +192,21 @@ export async function getDashboardMetrics(filters?: {
 
       case "step_reached":
         s.started = true;
-        if (meta.step) s.steps.add(String(meta.step));
-        if (meta.category) s.category = String(meta.category);
-        break;
+          if (meta.step) {
+            const normalizedStep = String(meta.step) === "campaign" ? "loading" : String(meta.step);
+            s.steps.add(normalizedStep);
+          }
+          if (Array.isArray(meta.userChoices)) {
+            const catEntry = (
+              meta.userChoices as Array<{ stepId?: string; label?: string }>
+            ).find((c) => c.stepId === "category");
+            if (catEntry?.label) {
+              s.category = String(catEntry.label);
+            }
+          } else if (meta.category) {
+            s.category = String(meta.category);
+          }
+          break;
 
       case "session_completed":
       case "session_timeout":
