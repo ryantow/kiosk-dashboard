@@ -16,7 +16,7 @@ type KioskMetricsRow = {
   totalSessionVolume: number;
   replayIntensity: number;
   medianSessionDwellTimeSec: number;
-  wallpaperDownloads: number;
+  // wallpaperDownloads: number;
   learnMoreClicks: number;
   funnel: {
     prompt_1: number;
@@ -288,7 +288,7 @@ export default function DashboardPage() {
                   <Card
                     title="Learn More Clicks"
                     value={totals.learnMoreClicks}
-                    subtext={`${totals.wallpaperDownloads} wallpapers saved`}
+                    // subtext={`${totals.wallpaperDownloads} wallpapers saved`}
                   />
                 </div>
 
@@ -385,7 +385,7 @@ export default function DashboardPage() {
                           Funnel (P1 → P2 → P3 → Load → Sel → Ful)
                         </th>
                         <th className="p-4 border-l border-gray-300">Category Breakdown</th>
-                        <th className="p-4 text-right border-l border-gray-300">Downloads</th>
+                        {/* <th className="p-4 text-right border-l border-gray-300">Downloads</th> */}
                         <th className="p-4 text-right">Learn More</th>
                       </tr>
                     </thead>
@@ -424,9 +424,9 @@ export default function DashboardPage() {
                             <td className="p-4 border-l border-gray-100 text-xs text-gray-700">
                               {formatCategorySummary(r.categoryCounts)}
                             </td>
-                            <td className="p-4 text-right border-l border-gray-100 tabular-nums font-medium text-blue-600">
-                              {r.wallpaperDownloads}
-                            </td>
+                            {/* <td className="p-4 text-right border-l border-gray-100 tabular-nums font-medium text-blue-600"> */}
+                              {/* {r.wallpaperDownloads} */}
+                            {/* </td> */}
                             <td className="p-4 text-right tabular-nums font-medium text-blue-600">
                               {r.learnMoreClicks}
                             </td>
