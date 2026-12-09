@@ -193,10 +193,8 @@ export async function getDashboardMetrics(filters?: {
       case "step_reached":
         s.started = true;
           if (meta.step) {
-          for (const st of meta.stepsReached) {
-              const normalizedStep = String(meta.step) === "campaign" ? "loading" : String(st);
-              s.steps.add(normalizedStep);
-            }
+            const normalizedStep = String(meta.step);
+            s.steps.add(normalizedStep);
           }
           if (Array.isArray(meta.userChoices)) {
             const catEntry = (
@@ -285,7 +283,7 @@ export async function getDashboardMetrics(filters?: {
     return {
       kiosk_id: id,
       engagementStart: totalStarts,
-      productImpression: started.filter((s) => s.steps.has("campaign") || s.steps.has("loading")).length,
+      productImpression: started.filter((s) => s.steps.has("campaign")).length,
       coreActivityCompletion: started.filter((s) => s.steps.has("selection")).length,
       userFulfillment: subset.filter((s) => s.fulfilled).length,
       totalRestarts,
@@ -298,7 +296,7 @@ export async function getDashboardMetrics(filters?: {
         prompt_1: started.filter((s) => s.steps.has("prompt_1")).length,
         prompt_2: started.filter((s) => s.steps.has("prompt_2")).length,
         prompt_3: started.filter((s) => s.steps.has("prompt_3")).length,
-        campaign: started.filter((s) => s.steps.has("campaign") || s.steps.has("loading")).length,
+        campaign: started.filter((s) => s.steps.has("campaign")).length,
         selection: started.filter((s) => s.steps.has("selection")).length,
         fulfillment: subset.filter((s) => s.fulfilled).length,
       },
