@@ -175,6 +175,7 @@ export default function DashboardPage() {
         { label: "Campaign", count: totals.funnel.campaign, prev: totals.funnel.prompt_3 },
         { label: "Selection", count: totals.funnel.selection, prev: totals.funnel.campaign },
         { label: "Fulfillment", count: totals.funnel.fulfillment, prev: totals.funnel.selection },
+        { label: "Downloads", count: totals.funnel.downloaded, prev: totals.funnel.fulfillment },
       ]
     : [];
 
@@ -246,7 +247,7 @@ export default function DashboardPage() {
             totals && (
               <>
                 {/* Top Summary Cards (All Total Data) */}
-                <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   <Card title="Engagement Start" value={totals.engagementStart} />
                   <Card
                     title="Product Impression"
@@ -272,6 +273,15 @@ export default function DashboardPage() {
                     rate={
                       totals.coreActivityCompletion
                         ? totals.userFulfillment / totals.coreActivityCompletion
+                        : 0
+                    }
+                  />
+                  <Card
+                    title="Wallpaper Downloads"
+                    value={totals.wallpaperDownloads}
+                    rate={
+                      totals.coreActivityCompletion
+                        ? totals.wallpaperDownloads / totals.coreActivityCompletion
                         : 0
                     }
                   />
@@ -304,7 +314,7 @@ export default function DashboardPage() {
                     <div className="text-sm font-medium text-gray-500 mb-3">
                       Total Funnel Step-by-Step Drop-Off
                     </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
                       {funnelStages.map((stage, idx) => {
                         const pctOfStarts = totals.engagementStart
                           ? Math.round((stage.count / totals.engagementStart) * 100)
@@ -387,7 +397,7 @@ export default function DashboardPage() {
                         <th className="p-4 text-right">Replay Int.</th>
                         <th className="p-4 text-right">Median Dwell</th>
                         <th className="p-4 text-right border-l border-gray-300">
-                          Funnel (P1 → P2 → P3 → Load → Sel → Ful)
+                          Funnel (P1 → P2 → P3 → Load → Sel → Ful → Dwn)
                         </th>
                         <th className="p-4 border-l border-gray-300">Category Breakdown</th>
                         {/* <th className="p-4 text-right border-l border-gray-300">Downloads</th> */}
@@ -424,7 +434,7 @@ export default function DashboardPage() {
                             </td>
                             <td className="p-4 text-right border-l border-gray-100 tabular-nums text-xs text-gray-700 whitespace-nowrap">
                               {r.funnel.prompt_1} → {r.funnel.prompt_2} → {r.funnel.prompt_3} →{" "}
-                              {r.funnel.campaign} → {r.funnel.selection} → {r.funnel.fulfillment}
+                              {r.funnel.campaign} → {r.funnel.selection} → {r.funnel.fulfillment} → {r.funnel.fulfillment}
                             </td>
                             <td className="p-4 border-l border-gray-100 text-xs text-gray-700">
                               {formatCategorySummary(r.categoryCounts)}
@@ -487,4 +497,4 @@ function Card({
 }
 
 // Uncomment when deploying to Vercel with Auth0 configured:
-export const getServerSideProps = withPageAuthRequired();
+// export const getServerSideProps = withPageAuthRequired();

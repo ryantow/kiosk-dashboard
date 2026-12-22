@@ -246,6 +246,7 @@ export async function getDashboardMetrics(filters?: {
 
       case "wallpaper_download":
         s.downloaded = true;
+        s.steps.add("downloaded");
         break;
 
       case "learn_more_click":
@@ -299,6 +300,7 @@ export async function getDashboardMetrics(filters?: {
         campaign: started.filter((s) => s.steps.has("campaign")).length,
         selection: started.filter((s) => s.steps.has("selection")).length,
         fulfillment: subset.filter((s) => s.fulfilled).length,
+        downloaded: subset.filter((s) => s.downloaded).length,
       },
       categoryCounts,
     };
