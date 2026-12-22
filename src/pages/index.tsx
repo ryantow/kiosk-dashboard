@@ -25,6 +25,7 @@ type KioskMetricsRow = {
     campaign: number;
     selection: number;
     fulfillment: number;
+    downloaded: number;
   };
   categoryCounts: Record<string, number>;
 };
