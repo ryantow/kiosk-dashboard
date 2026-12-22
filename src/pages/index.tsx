@@ -396,7 +396,10 @@ export default function DashboardPage() {
                         <th className="p-4 text-right">Starts</th>
                         <th className="p-4 text-right">Product Impr.</th>
                         <th className="p-4 text-right">Completed</th>
-                        <th className="p-4 text-right">Fulfillment</th>
+                        <th className="p-4 text-right">{activeTab !== 'byod' ? 'Fulfillment' : 'Downloads'}</th>
+                        {activeTab !== 'byod' && (
+                          <th className="p-4 text-right">Downloads</th>
+                        )}
                         <th className="p-4 text-right border-l border-gray-300">Session Vol.</th>
                         <th className="p-4 text-right">Replay Int.</th>
                         <th className="p-4 text-right">Median Dwell</th>
@@ -427,6 +430,9 @@ export default function DashboardPage() {
                               {r.coreActivityCompletion}
                             </td>
                             <td className="p-4 text-right tabular-nums">{r.userFulfillment}</td>
+                            {activeTab !== 'byod' && (
+                              <td className="p-4 text-right tabular-nums">{r.wallpaperDownloads}</td>
+                            )}
                             <td className="p-4 text-right border-l border-gray-100 tabular-nums">
                               {r.totalSessionVolume}
                             </td>
