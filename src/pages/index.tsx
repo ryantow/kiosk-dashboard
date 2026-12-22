@@ -268,21 +268,23 @@ export default function DashboardPage() {
                         : 0
                     }
                   />
-                  <Card
-                    title="User Fulfillment"
-                    value={totals.userFulfillment}
-                    rate={
-                      totals.coreActivityCompletion
-                        ? totals.userFulfillment / totals.coreActivityCompletion
-                        : 0
-                    }
-                  />
+                  {activeTab !== 'byod' && (
+                    <Card
+                      title="User Fulfillment"
+                      value={totals.userFulfillment}
+                      rate={
+                        totals.coreActivityCompletion
+                          ? totals.userFulfillment / totals.coreActivityCompletion
+                          : 0
+                      }
+                    />
+                  )}
                   <Card
                     title="Wallpaper Downloads"
-                    value={totals.wallpaperDownloads}
+                    value={activeTab !== 'byod' ? totals.wallpaperDownloads : totals.userFulfillment}
                     rate={
                       totals.coreActivityCompletion
-                        ? totals.wallpaperDownloads / totals.coreActivityCompletion
+                        ? (activeTab !== 'byod' ? totals.wallpaperDownloads : totals.userFulfillment) / totals.coreActivityCompletion
                         : 0
                     }
                   />
@@ -315,17 +317,18 @@ export default function DashboardPage() {
                     <div className="text-sm font-medium text-gray-500 mb-3">
                       Total Funnel Step-by-Step Drop-Off
                     </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+                    <div className={`grid grid-cols-2 sm:grid-cols-4 ${activeTab !== 'byod' ? 'lg:grid-cols-7' : 'lg:grid-cols-6'} gap-3`}>
                       {funnelStages.map((stage, idx) => {
                         const pctOfStarts = totals.engagementStart
                           ? Math.round((stage.count / totals.engagementStart) * 100)
                           : 0;
+                        if (activeTab === 'byod' && stage.label === 'Downloads') {return;}
                         return (
                           <div
                             key={stage.label}
                             className="rounded-xl border border-gray-100 bg-gray-50 p-3"
                           >
-                            <div className="text-xs font-medium text-gray-500">{stage.label}</div>
+                            <div className="text-xs font-medium text-gray-500">{(stage.label === 'Fulfillment' && activeTab === 'byod' ? 'Downloads' : stage.label)}</div>
                             <div className="text-2xl font-bold tabular-nums text-gray-900 mt-1">
                               {stage.count}
                             </div>
@@ -398,7 +401,7 @@ export default function DashboardPage() {
                         <th className="p-4 text-right">Replay Int.</th>
                         <th className="p-4 text-right">Median Dwell</th>
                         <th className="p-4 text-right border-l border-gray-300">
-                          Funnel (P1 → P2 → P3 → Load → Sel → Ful → Dwn)
+                          Funnel (P1 → P2 → P3 → Load → Sel → {activeTab !== 'byod' ? 'Ful → Dwn' : 'Dwn'})
                         </th>
                         <th className="p-4 border-l border-gray-300">Category Breakdown</th>
                         {/* <th className="p-4 text-right border-l border-gray-300">Downloads</th> */}
@@ -435,7 +438,7 @@ export default function DashboardPage() {
                             </td>
                             <td className="p-4 text-right border-l border-gray-100 tabular-nums text-xs text-gray-700 whitespace-nowrap">
                               {r.funnel.prompt_1} → {r.funnel.prompt_2} → {r.funnel.prompt_3} →{" "}
-                              {r.funnel.campaign} → {r.funnel.selection} → {r.funnel.fulfillment} → {r.funnel.fulfillment}
+                              {r.funnel.campaign} → {r.funnel.selection} → {activeTab !== 'byod' ? r.funnel.fulfillment + ' → ' + r.funnel.downloaded : r.funnel.fulfillment}
                             </td>
                             <td className="p-4 border-l border-gray-100 text-xs text-gray-700">
                               {formatCategorySummary(r.categoryCounts)}
@@ -498,4 +501,4 @@ function Card({
 }
 
 // Uncomment when deploying to Vercel with Auth0 configured:
-export const getServerSideProps = withPageAuthRequired();
+// export const getServerSideProps = withPageAuthRequired();
