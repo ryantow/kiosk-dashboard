@@ -501,4 +501,4 @@ function Card({
 }
 
 // Uncomment when deploying to Vercel with Auth0 configured:
-// export const getServerSideProps = withPageAuthRequired();
+export const getServerSideProps = withPageAuthRequired();
