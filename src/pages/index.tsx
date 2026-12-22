@@ -16,7 +16,7 @@ type KioskMetricsRow = {
   totalSessionVolume: number;
   replayIntensity: number;
   medianSessionDwellTimeSec: number;
-  // wallpaperDownloads: number;
+  wallpaperDownloads: number;
   learnMoreClicks: number;
   funnel: {
     prompt_1: number;
