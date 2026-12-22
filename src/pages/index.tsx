@@ -161,6 +161,11 @@ export default function DashboardPage() {
 
   const totals = data?.totals;
   const rows = data?.rows ?? [];
+  const sortedRows = [...rows].sort((a, b) =>
+    String(a.kiosk_id ?? "").localeCompare(String(b.kiosk_id ?? ""), undefined, {
+      sensitivity: "base",
+    })
+  );
 
   const funnelStages = totals
     ? [
@@ -390,7 +395,7 @@ export default function DashboardPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200">
-                      {rows.map((r) => {
+                      {sortedRows.map((r) => {
                         const matchedKiosk = kiosks.find((k) => k.kiosk_id === r.kiosk_id);
                         const displayName = matchedKiosk
                           ? matchedKiosk.kiosk_name
@@ -433,7 +438,7 @@ export default function DashboardPage() {
                           </tr>
                         );
                       })}
-                      {rows.length === 0 && (
+                      {sortedRows.length === 0 && (
                         <tr>
                           <td colSpan={12} className="p-8 text-center text-gray-500">
                             No data found for this tab and date range.
